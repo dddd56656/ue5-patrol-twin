@@ -1,0 +1,71 @@
+{
+  "SettingsVersion": 1.2,
+  "SimMode": "ComputerVision",
+  "ClockType": "SteppableClock",
+  "ClockSpeed": 1.0,
+  "LocalHostIp": "127.0.0.1",
+  "ApiServerPort": 41451,
+  "RecordUIVisible": false,
+  "ViewMode": "SpringArmChase",
+  "OriginGeopoint": {
+    "Latitude": 30.506,
+    "Longitude": 114.342,
+    "Altitude": 32.0
+  },
+  "Vehicles": {
+    "PatrolBot": {
+      "VehicleType": "SimpleFlight",
+      "DefaultVehicleState": "Inactive",
+      "X": -3.5,
+      "Y": 2.5,
+      "Z": 0.0,
+      "Yaw": 0.0,
+      "Comment": "Note: AirSim/Colosseum uses FRD/NED (+X fwd, +Y right, +Z down); converted from ROS REP-103 body/local (-3.5, -2.5, 0) via (x, -y, -z). For true North-aligned ENU->NED world frames, apply 90-deg heading swap (north=y_enu, east=x_enu, down=-z_enu).",
+      "Sensors": {
+        "Imu": {
+          "SensorType": 2,
+          "Enabled": true
+        },
+        "Lidar1": {
+          "SensorType": 6,
+          "Enabled": true,
+          "NumberOfChannels": 16,
+          "RotationsPerSecond": 10,
+          "PointsPerSecond": 57600,
+          "X": -0.0093963,
+          "Y": 0.00079002,
+          "Z": -0.099001,
+          "Roll": 0.0,
+          "Pitch": 0.0,
+          "Yaw": 0.0,
+          "VerticalFOVUpper": 15.0,
+          "VerticalFOVLower": -15.0,
+          "HorizontalFOVStart": -180.0,
+          "HorizontalFOVEnd": 180.0,
+          "DrawDebugPoints": false,
+          "DataFrame": "SensorLocalFrame"
+        }
+      },
+      "Cameras": {
+        "front_camera": {
+          "CaptureSettings": [
+            {
+              "ImageType": 0,
+              "Width": 640,
+              "Height": 480,
+              "FOV_Degrees": 80.0,
+              "AutoExposureSpeed": 100.0,
+              "MotionBlurAmount": 0.0
+            }
+          ],
+          "X": 0.10946,
+          "Y": 0.0,
+          "Z": -0.024159,
+          "Pitch": 0.0,
+          "Roll": 0.0,
+          "Yaw": 0.0
+        }
+      }
+    }
+  }
+}

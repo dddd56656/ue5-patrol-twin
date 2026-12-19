@@ -1,0 +1,46 @@
+# Unreal Engine 5 generated directories
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+.vs/
+.vscode/
+.idea/
+*.VC.db
+*.opensdf
+*.opendb
+*.sdf
+*.sln
+*.suo
+*.xcworkspace
+*.xcodeproj
+*.log
+*.pdb
+*.tmp
+
+# Cloned upstream third-party plugins (use scripts/bootstrap_upstreams.*)
+Plugins/rclUE/
+Plugins/Colosseum/
+Plugins/AirSim/
+Plugins/CesiumForUnreal/
+Plugins/cesium-unreal/
+
+# Large binary UE assets kept out of lightweight template git history
+*.umap
+*.uasset
+*.pak
+*.utoc
+*.ucas
+
+# Python companion simulator artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+companion_sim/demo_output/
+demo_output/
+
+# OS files
+.DS_Store
+Thumbs.db

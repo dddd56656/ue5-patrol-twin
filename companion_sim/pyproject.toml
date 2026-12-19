@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "patrol-twin-sim"
+version = "0.1.0"
+description = "Zero-dependency UE5 <-> ROS 2 digital twin coordinate bridge, raycast LiDAR simulator, mock rclUE/Colosseum telemetry streamer, and offline isometric SVG viewer."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+patrol-twin-sim = "patrol_twin_sim.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["patrol_twin_sim*"]

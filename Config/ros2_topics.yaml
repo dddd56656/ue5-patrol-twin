@@ -1,0 +1,159 @@
+# PatrolTwinUE5 <-> ROS 2 Topic & Frame Contract
+# Aligned with dddd56656/patrol-bot-ros2 (ros_gz_bridge_patrol.yaml, nav2_jazzy.yaml,
+# real_originbot_x5.yaml, sensors.xacro) and civil-twin-inspector defect schema.
+#
+# Dual-distro compatibility invariants (Fixes known Jazzy/Humble pitfalls):
+#   1. Single /clock entry using EXACT uppercase `rosgraph_msgs/msg/Clock` (no duplicates, no lowercase `clock`).
+#   2. `/imu` bridge explicitly enabled (`sensor_msgs/msg/Imu`, 50 Hz) to suppress turn ghosting in SLAM.
+#   3. Consistent `base_footprint` across AMCL, BT Navigator, costmaps, and `/odom` child_frame_id.
+#   4. `enable_stamped_cmd_vel: false` — locked to unstamped `geometry_msgs/msg/Twist` on `/cmd_vel`.
+#   5. Accurate OriginBot wheel_separation=0.1078 m, wheel_radius=0.03425 m, robot_radius=0.14 m.
+#   6. Coordinate convention: UE5 (cm, LH, Z-up) <-> ROS 2 REP-103 (m, RH, Z-up ENU) via CoordinateBridge.
+
+schema_version: "1.0"
+robot_name: patrol_bot
+
+coordinate_convention:
+  ros2_frame: "rep103_enu_m_rh_zup"
+  ue5_frame: "ue5_world_cm_lh_zup"
+  position_transform: "ue = (ros.x * 100, -ros.y * 100, ros.z * 100)"
+  rotation_transform: "ue_rot_deg = (pitch: -ros_pitch_deg, yaw: -ros_yaw_deg, roll: +ros_roll_deg)"
+  quaternion_transform: "q_ue = (-q_ros.x, +q_ros.y, -q_ros.z, +q_ros.w)"
+  angular_velocity_transform: "w_ue = (-w_ros.x, +w_ros.y, -w_ros.z)"
+
+ros_distros:
+  sim_default:
+    distro: jazzy
+    use_sim_time: true
+    rmw_implementation: rmw_fastrtps_cpp
+    bag_storage: mcap
+    enable_stamped_cmd_vel: false
+  real_originbot_x5:
+    distro: humble
+    use_sim_time: false
+    rmw_implementation: rmw_cyclonedds_cpp
+    bag_storage: sqlite3
+    enable_stamped_cmd_vel: false
+    native_status_topic: originbot_status
+    native_buzzer_service: originbot_buzzer
+    native_led_service: originbot_led
+    correct_factor_vx: 0.898
+    correct_factor_vth: 0.874
+
+frames:
+  map_frame: map
+  odom_frame: odom
+  base_footprint_frame: base_footprint
+  base_link_frame: base_link
+  laser_frame: laser_link
+  imu_frame: imu_link
+  camera_frame: camera_link
+  camera_optical_frame: camera_optical_frame
+
+tf_static_offsets_m:
+  base_footprint_to_base_link: [0.0, 0.0, 0.05325]
+  base_link_to_laser_link: [-0.0093963, -0.00079002, 0.099001]
+  base_link_to_imu_link: [0.0, 0.0, 0.02]
+  base_link_to_camera_link: [0.10946, 0.0, 0.024159]
+  camera_link_to_optical_rpy_rad: [-1.5707963, 0.0, -1.5707963]
+
+robot_geometry:
+  robot_radius_m: 0.14
+  wheel_separation_m: 0.1078
+  wheel_radius_m: 0.03425
+  max_linear_vel_mps: 0.35
+  max_angular_vel_rad_s: 1.20
+  cmd_vel_watchdog_sec: 0.5
+  min_obstacle_stop_dist_m: 0.20
+
+topics:
+  - name: /clock
+    type: rosgraph_msgs/msg/Clock
+    direction: ue5_to_ros
+    rate_hz: 100
+    qos: best_effort
+    note: "Single canonical sim clock; uppercase Clock avoids Jazzy ros_gz_bridge mismatch."
+
+  - name: /cmd_vel
+    type: geometry_msgs/msg/Twist
+    direction: ros_to_ue5
+    rate_hz: 20
+    qos: reliable
+    note: "Unstamped Twist locked across Jazzy & Humble (enable_stamped_cmd_vel: false)."
+
+  - name: /odom
+    type: nav_msgs/msg/Odometry
+    direction: ue5_to_ros
+    frame_id: odom
+    child_frame_id: base_footprint
+    rate_hz: 30
+    qos: reliable
+
+  - name: /tf
+    type: tf2_msgs/msg/TFMessage
+    direction: ue5_to_ros
+    rate_hz: 30
+    qos: reliable
+
+  - name: /scan
+    type: sensor_msgs/msg/LaserScan
+    direction: ue5_to_ros
+    frame_id: laser_link
+    rate_hz: 10
+    qos: sensor_data
+    range_min_m: 0.10
+    range_max_m: 10.0
+    samples: 360
+    noise_stddev_m: 0.01
+
+  - name: /lidar/points
+    type: sensor_msgs/msg/PointCloud2
+    direction: ue5_to_ros
+    frame_id: laser_link
+    rate_hz: 10
+    qos: sensor_data
+    optional: true
+    note: "Published when UPatrolLiDARComponent.VerticalChannels > 1."
+
+  - name: /imu
+    type: sensor_msgs/msg/Imu
+    direction: ue5_to_ros
+    frame_id: imu_link
+    rate_hz: 50
+    qos: sensor_data
+    note: "Explicitly bridged so SLAM Toolbox / Cartographer suppress turning ghosting."
+
+  - name: /camera/image_raw
+    type: sensor_msgs/msg/Image
+    direction: ue5_to_ros
+    frame_id: camera_optical_frame
+    rate_hz: 10
+    qos: sensor_data
+    width: 640
+    height: 480
+    encoding: rgb8
+
+  - name: /camera/camera_info
+    type: sensor_msgs/msg/CameraInfo
+    direction: ue5_to_ros
+    frame_id: camera_optical_frame
+    rate_hz: 10
+    qos: sensor_data
+
+  - name: /robot_status
+    type: patrol_interfaces/msg/RobotStatus
+    direction: bidirectional_mirror
+    rate_hz: 5
+    qos: reliable
+
+  - name: /civil_twin/defects_json
+    type: std_msgs/msg/String
+    direction: ros_to_ue5
+    rate_hz: 1
+    qos: transient_local
+    note: "JSON list matching civil-twin-inspector defect records for BridgeDefectOverlayActor."
+
+services:
+  - name: /hardware/set_actuator
+    type: patrol_interfaces/srv/SetActuator
+    note: "Maps to OriginbotBuzzer + OriginbotLed on physical OriginBot RDK X5."

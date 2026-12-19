@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master", "sww/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  companion-sim:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run companion_sim unit tests
+        working-directory: companion_sim
+        run: python -m unittest discover -s tests -v
+
+      - name: Smoke-check CLI commands & HTML generation
+        working-directory: companion_sim
+        run: |
+          python -m patrol_twin_sim convert --from ros --x -3.5 --y -2.5 --yaw 90
+          python -m patrol_twin_sim lidar-check --beams 72
+          python -m patrol_twin_sim bridge-looptest --mode dry-run > /dev/null
+          python -m patrol_twin_sim bridge-looptest --mode both
+          python -m patrol_twin_sim render-html --output "$RUNNER_TEMP/twin_preview.html"
+          test -s "$RUNNER_TEMP/twin_preview.html"
+
+  validate-json-manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate .uproject, .uplugin, and .json syntax
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          root = Path(".")
+          exts = {".uproject", ".uplugin", ".json"}
+          files = sorted(
+              p for p in root.rglob("*")
+              if p.is_file() and ".git" not in p.parts and p.suffix.lower() in exts
+          )
+          if not files:
+              print("No .uproject/.uplugin/.json files found.")
+              sys.exit(0)
+          errors = []
+          for path in files:
+              try:
+                  with path.open("r", encoding="utf-8-sig") as f:
+                      json.load(f)
+                  print(f"OK   {path}")
+              except Exception as exc:
+                  errors.append((path, exc))
+                  print(f"FAIL {path}: {exc}")
+          if errors:
+              sys.exit(1)
+          print(f"Validated {len(files)} JSON/Unreal descriptor file(s).")
+          PY

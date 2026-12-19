@@ -1,0 +1,28 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "PatrolTwinBridge",
+  "Description": "ROS 2 REP-103 / UE5 coordinate bridge, patrol robot digital twin component, multi-channel LineTrace LiDAR simulator, and civil-twin-inspector defect overlay actor. Optional compile-time hooks for rclUE, Colosseum (AirSim), and Cesium for Unreal.",
+  "Category": "Robotics",
+  "CreatedBy": "PatrolTwinUE5 Contributors",
+  "CreatedByURL": "https://github.com/dddd56656/patrol-bot-ros2",
+  "DocsURL": "",
+  "MarketplaceURL": "",
+  "SupportURL": "",
+  "CanContainContent": true,
+  "IsBetaVersion": true,
+  "IsExperimentalVersion": false,
+  "Installed": false,
+  "Modules": [
+    {
+      "Name": "PatrolTwinBridge",
+      "Type": "Runtime",
+      "LoadingPhase": "Default",
+      "PlatformAllowList": [
+        "Win64",
+        "Linux"
+      ]
+    }
+  ]
+}

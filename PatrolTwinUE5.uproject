@@ -1,0 +1,58 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.4",
+  "Category": "Robotics",
+  "Description": "UE 5.4/5.5 Robotics and Civil-Infrastructure Digital Twin bridging patrol-bot-ros2 and civil-twin-inspector with rclUE, Colosseum, and Cesium for Unreal.",
+  "Modules": [
+    {
+      "Name": "PatrolTwinUE5",
+      "Type": "Runtime",
+      "LoadingPhase": "Default",
+      "AdditionalDependencies": [
+        "Engine",
+        "CoreUObject",
+        "PatrolTwinBridge"
+      ]
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "PatrolTwinBridge",
+      "Enabled": true
+    },
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
+    },
+    {
+      "Name": "EditorScriptingUtilities",
+      "Enabled": true,
+      "TargetAllowList": [
+        "Editor"
+      ]
+    },
+    {
+      "Name": "rclUE",
+      "Enabled": false,
+      "Optional": true
+    },
+    {
+      "Name": "CesiumForUnreal",
+      "Enabled": false,
+      "Optional": true
+    },
+    {
+      "Name": "AirSim",
+      "Enabled": false,
+      "Optional": true
+    },
+    {
+      "Name": "EnhancedInput",
+      "Enabled": true
+    }
+  ],
+  "TargetPlatforms": [
+    "Win64",
+    "Linux"
+  ]
+}
